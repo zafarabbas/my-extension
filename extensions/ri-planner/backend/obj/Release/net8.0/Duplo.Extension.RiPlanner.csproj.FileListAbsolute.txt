@@ -1,0 +1,13 @@
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/bin/Release/net8.0/Duplo.Extension.RiPlanner.deps.json
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/bin/Release/net8.0/Duplo.Extension.RiPlanner.dll
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/bin/Release/net8.0/Duplo.Extension.RiPlanner.pdb
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.csproj.AssemblyReference.cache
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.GeneratedMSBuildEditorConfig.editorconfig
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.AssemblyInfoInputs.cache
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.AssemblyInfo.cs
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.csproj.CoreCompileInputs.cache
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.sourcelink.json
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.dll
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/refint/Duplo.Extension.RiPlanner.dll
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/Duplo.Extension.RiPlanner.pdb
+/Users/zafar/repos/my-extension/extensions/ri-planner/backend/obj/Release/net8.0/ref/Duplo.Extension.RiPlanner.dll

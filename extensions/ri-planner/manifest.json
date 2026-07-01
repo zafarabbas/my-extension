@@ -1,0 +1,63 @@
+{
+  "manifestVersion": "1.0",
+  "id": "duplo.extensions.riplanner",
+  "name": "RI Planner",
+  "version": "0.1.0",
+
+  "sdkVersion": "REPLACED_BY_SKILL_FROM_sdk-version_ENDPOINT",
+  "backend": {
+    "assemblyDir": "duplo.extensions.riplanner/0.1.0/backend",
+    "entryAssembly": "Duplo.Extension.RiPlanner.dll"
+  },
+
+  "resources": [
+    {
+      "ticketOriginType": "RiPlanner",
+      "restSegment": "extensions/ri-planners",
+      "subType": "ri-planner",
+      "archetype": "typed",
+      "registrar": "DevOpsResource",
+      "entityType": "Duplo.Extension.RiPlanner.RiPlanner",
+      "specType": "Duplo.Extension.RiPlanner.RiPlannerSpec",
+      "resultType": "Duplo.Extension.RiPlanner.RiPlannerResult",
+      "hooksType": "Duplo.Extension.RiPlanner.RiPlannerHooks",
+      "serviceType": "Duplo.Extension.RiPlanner.RiPlannerService"
+    }
+  ],
+
+  "skills": [
+    { "folder": "duplo.extensions.riplanner/0.1.0/skills/provision-ri-planner", "isBuiltIn": true }
+  ],
+  "skillMappings": [
+    { "originType": "RiPlanner", "subType": "ri-planner", "skillNames": ["provision-ri-planner"], "timeout": { "provision": 600, "deprovision": 120 } }
+  ],
+
+  "frontend": {
+    "remote": {
+      "remoteName": "duploExtensionRiPlanner",
+      "remoteEntry": "/v1/aiservicedesk/extensions/duplo.extensions.riplanner/fe/remoteEntry.js",
+      "exposedModule": "./Extension",
+      "type": "module"
+    },
+    "menus": [
+      {
+        "id": "duplo.extensions.riplanner-finops",
+        "title": "FinOps",
+        "type": "collapsible-section",
+        "children": [
+          {
+            "id": "duplo.extensions.riplanner-ri-planner",
+            "title": "RI Planner",
+            "type": "item",
+            "matIcon": "savings",
+            "relativeUrl": "extensions/ri-planners",
+            "order": 50
+          }
+        ]
+      }
+    ],
+    "routes": [
+      { "path": "extensions/ri-planners", "resourceType": "RiPlanner", "subType": "ri-planner" }
+    ]
+  }
+}

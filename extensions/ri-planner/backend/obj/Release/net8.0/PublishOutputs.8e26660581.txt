@@ -1,0 +1,8 @@
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/Duplo.Extension.RiPlanner.dll
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/Duplo.Extension.RiPlanner.deps.json
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/Duplo.Extension.RiPlanner.pdb
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/runtimes/linux/native/alpine/libmongocrypt.so
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/runtimes/linux/native/arm64/libmongocrypt.so
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/runtimes/linux/native/x64/libmongocrypt.so
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/runtimes/osx/native/libmongocrypt.dylib
+/Users/zafar/repos/my-extension/extensions/ri-planner/dist/backend/runtimes/win/native/mongocrypt.dll

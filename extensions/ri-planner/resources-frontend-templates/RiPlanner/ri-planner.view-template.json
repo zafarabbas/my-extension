@@ -1,0 +1,95 @@
+{
+  "resourceType": "RiPlanner",
+  "subType": "ri-planner",
+  "label": "RI Planner",
+  "icon": "dollar-sign",
+  "idField": "id",
+  "groups": [
+    {
+      "name": "Summary",
+      "fields": [
+        { "type": "single", "key": "scannedAt",  "label": "Scanned At",      "value": "result.scannedAt",             "mono": false, "hideWhenEmpty": true },
+        { "type": "single", "key": "ec2Count",   "label": "EC2 Instances",   "value": "result.totalEc2InstanceCount", "mono": false },
+        { "type": "single", "key": "rdsCount",   "label": "RDS Instances",   "value": "result.totalRdsInstanceCount", "mono": false },
+        { "type": "single", "key": "regionCount","label": "Regions Scanned", "value": "result.scannedRegions",        "mono": false, "hideWhenEmpty": true },
+        { "type": "multi",  "key": "regions",    "label": "Scanned Regions", "source": "result.scannedRegions" }
+      ]
+    },
+    {
+      "name": "EC2 Instances",
+      "fields": [
+        {
+          "type": "table",
+          "key": "ec2Summary",
+          "label": "Running EC2 Instances",
+          "source": "result.ec2InstanceSummary",
+          "columns": [
+            { "key": "region",       "label": "Region" },
+            { "key": "instanceType", "label": "Instance Type" },
+            { "key": "platform",     "label": "Platform" },
+            { "key": "count",        "label": "Count" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EC2 RI Recommendations",
+      "fields": [
+        {
+          "type": "table",
+          "key": "ec2Recs",
+          "label": "EC2 Reserved Instance Recommendations (approximate savings vs on-demand)",
+          "source": "result.ec2Recommendations",
+          "columns": [
+            { "key": "region",               "label": "Region" },
+            { "key": "instanceType",         "label": "Instance Type" },
+            { "key": "platform",             "label": "Platform" },
+            { "key": "count",                "label": "Count" },
+            { "key": "term",                 "label": "Term" },
+            { "key": "paymentOption",        "label": "Payment" },
+            { "key": "estimatedSavingsPct",  "label": "Est. Savings %" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RDS Instances",
+      "fields": [
+        {
+          "type": "table",
+          "key": "rdsSummary",
+          "label": "Running RDS Instances",
+          "source": "result.rdsInstanceSummary",
+          "columns": [
+            { "key": "region",         "label": "Region" },
+            { "key": "dbInstanceClass","label": "Instance Class" },
+            { "key": "engine",         "label": "Engine" },
+            { "key": "multiAz",        "label": "Multi-AZ" },
+            { "key": "count",          "label": "Count" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RDS RI Recommendations",
+      "fields": [
+        {
+          "type": "table",
+          "key": "rdsRecs",
+          "label": "RDS Reserved Instance Recommendations (approximate savings vs on-demand)",
+          "source": "result.rdsRecommendations",
+          "columns": [
+            { "key": "region",              "label": "Region" },
+            { "key": "dbInstanceClass",     "label": "Instance Class" },
+            { "key": "engine",              "label": "Engine" },
+            { "key": "multiAz",             "label": "Multi-AZ" },
+            { "key": "count",               "label": "Count" },
+            { "key": "term",                "label": "Term" },
+            { "key": "paymentOption",       "label": "Payment" },
+            { "key": "estimatedSavingsPct", "label": "Est. Savings %" }
+          ]
+        }
+      ]
+    }
+  ]
+}

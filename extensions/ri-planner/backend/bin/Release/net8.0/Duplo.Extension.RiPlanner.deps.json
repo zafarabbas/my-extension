@@ -1,0 +1,86 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Duplo.Extension.RiPlanner/1.0.0": {
+        "dependencies": {
+          "Duplocloud.AiHelpdesk.Sdk": "1.0.6"
+        },
+        "runtime": {
+          "Duplo.Extension.RiPlanner.dll": {}
+        }
+      },
+      "Duplo.Ai.DataManagement/1.0.6": {
+        "dependencies": {
+          "MongoDB.Driver.Encryption": "3.5.0"
+        }
+      },
+      "Duplocloud.AiHelpdesk.Sdk/1.0.6": {
+        "dependencies": {
+          "Duplo.Ai.DataManagement": "1.0.6"
+        }
+      },
+      "MongoDB.Driver.Encryption/3.5.0": {
+        "runtimeTargets": {
+          "runtimes/linux/native/alpine/libmongocrypt.so": {
+            "rid": "linux",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux/native/arm64/libmongocrypt.so": {
+            "rid": "linux",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/linux/native/x64/libmongocrypt.so": {
+            "rid": "linux",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/osx/native/libmongocrypt.dylib": {
+            "rid": "osx",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          },
+          "runtimes/win/native/mongocrypt.dll": {
+            "rid": "win",
+            "assetType": "native",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Duplo.Extension.RiPlanner/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Duplo.Ai.DataManagement/1.0.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SA3SbVIVzwE+PTieR4kSdLNXIVVdLJodv5/hfVizpTAF2y9LLllVlDIG5DXsF/IxWN8BrpU70uQFRNZ9SDlBxA==",
+      "path": "duplo.ai.datamanagement/1.0.6",
+      "hashPath": "duplo.ai.datamanagement.1.0.6.nupkg.sha512"
+    },
+    "Duplocloud.AiHelpdesk.Sdk/1.0.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-AZ2cb3MPn0eiQh2JJsale1ejvWNgroszf1YU0H+cUzET9ZkkfbmHwjQmROd3//ASAM092953SYalnsfgpBDkyg==",
+      "path": "duplocloud.aihelpdesk.sdk/1.0.6",
+      "hashPath": "duplocloud.aihelpdesk.sdk.1.0.6.nupkg.sha512"
+    },
+    "MongoDB.Driver.Encryption/3.5.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-TTqFyzYCzxs8Z0raU6KLdBz4/hkuCCb4YlD0s00ujR/o/dsjjwYWSjKj/LtekYkKb+pTfJV5vHRwK9oM0VLWbg==",
+      "path": "mongodb.driver.encryption/3.5.0",
+      "hashPath": "mongodb.driver.encryption.3.5.0.nupkg.sha512"
+    }
+  }
+}
