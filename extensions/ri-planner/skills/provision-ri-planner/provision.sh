@@ -13,25 +13,34 @@ BASE="${DUPLO_BASE:-$DUPLO_HOST}"
 RES="$BASE/v1/aiservicedesk/user/data/workspaces/$WORKSPACE_ID/environment/extensions/ri-planners/$ID"
 auth=(-H "Authorization: Bearer $DUPLO_TOKEN" -H "Content-Type: application/json")
 
-# ── Read AWS credentials from other_scopes/ ───────────────────────────────────
+# ── Read AWS credentials: other_scopes/ file → env vars → .aws/credentials ────
 SCOPE_FILE=$(ls other_scopes/*.json 2>/dev/null | head -1 || true)
-if [ -z "$SCOPE_FILE" ]; then
+if [ -n "$SCOPE_FILE" ]; then
+  # "other" category scope: credentials written as JSON file
+  export AWS_ACCESS_KEY_ID
+  export AWS_SECRET_ACCESS_KEY
+  export AWS_DEFAULT_REGION
+  AWS_ACCESS_KEY_ID=$(jq -r '.aws_access_key_id // empty' "$SCOPE_FILE")
+  AWS_SECRET_ACCESS_KEY=$(jq -r '.aws_secret_access_key // empty' "$SCOPE_FILE")
+  AWS_DEFAULT_REGION=$(jq -r '.aws_default_region // "us-east-1"' "$SCOPE_FILE")
+elif [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+  # Cloud-category scope: credentials already injected as env vars by the platform
+  export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}"
+elif [ -f ".aws/credentials" ]; then
+  # Cloud-category scope: platform wrote .aws/credentials in the ticket workdir
+  export AWS_SHARED_CREDENTIALS_FILE
+  AWS_SHARED_CREDENTIALS_FILE="$(pwd)/.aws/credentials"
+  export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}"
+  # Also extract keys for the explicit-creds boto3 calls below
+  AWS_ACCESS_KEY_ID=$(awk '/^\[/{p=0} /^\[default\]/{p=1} p && /^aws_access_key_id/{print $3}' .aws/credentials 2>/dev/null || true)
+  AWS_SECRET_ACCESS_KEY=$(awk '/^\[/{p=0} /^\[default\]/{p=1} p && /^aws_secret_access_key/{print $3}' .aws/credentials 2>/dev/null || true)
+  export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+elif [ -n "${AWS_SHARED_CREDENTIALS_FILE:-}" ] || [ -f "$HOME/.aws/credentials" ]; then
+  # Credentials available via boto3 default chain (profile file set externally)
+  export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-us-east-1}"
+else
   curl -fsS -X POST "$RES/status" "${auth[@]}" \
-    -d '{"status":"Failed","faults":["No scope credentials found in other_scopes/. Attach an AWS credentials scope to this resource."]}'
-  exit 1
-fi
-
-export AWS_ACCESS_KEY_ID
-export AWS_SECRET_ACCESS_KEY
-export AWS_DEFAULT_REGION
-
-AWS_ACCESS_KEY_ID=$(jq -r '.aws_access_key_id // empty' "$SCOPE_FILE")
-AWS_SECRET_ACCESS_KEY=$(jq -r '.aws_secret_access_key // empty' "$SCOPE_FILE")
-AWS_DEFAULT_REGION=$(jq -r '.aws_default_region // "us-east-1"' "$SCOPE_FILE")
-
-if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
-  curl -fsS -X POST "$RES/status" "${auth[@]}" \
-    -d '{"status":"Failed","faults":["Scope credentials missing aws_access_key_id or aws_secret_access_key."]}'
+    -d '{"status":"Failed","faults":["No AWS credentials found in other_scopes/, env vars, or .aws/credentials. Attach an AWS credentials scope to this resource."]}'
   exit 1
 fi
 
@@ -48,17 +57,16 @@ import boto3, json, os, sys
 from collections import defaultdict
 from datetime import datetime, timezone
 
-access_key = os.environ["AWS_ACCESS_KEY_ID"]
-secret_key = os.environ["AWS_SECRET_ACCESS_KEY"]
+access_key = os.environ.get("AWS_ACCESS_KEY_ID", "")
+secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
 default_region = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
 
 def make_client(service, region):
-    return boto3.client(
-        service,
-        region_name=region,
-        aws_access_key_id=access_key,
-        aws_secret_access_key=secret_key,
-    )
+    kwargs = {"region_name": region}
+    if access_key and secret_key:
+        kwargs["aws_access_key_id"] = access_key
+        kwargs["aws_secret_access_key"] = secret_key
+    return boto3.client(service, **kwargs)
 
 # ── Discover all regions ──────────────────────────────────────────────────────
 try:
