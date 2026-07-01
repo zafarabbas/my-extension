@@ -1,0 +1,110 @@
+# DuploCloud Extension Developer Kit — local platform from PUBLISHED images.
+#
+# Nothing here builds from source. Every service pulls a published image, pinned by a tag in .env.
+# Start with ./run.sh (pulls + brings the stack up). Build/deploy extensions with scripts/.
+#
+# Image tags (see .env): the UI is tagged by its git SHA; the studio + agent by the pipeline's
+# deploy_tag. Set the matching feature-branch tags in .env before ./run.sh.
+
+services:
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=authuser
+      - MONGO_INITDB_ROOT_PASSWORD=authpass
+      - MONGO_INITDB_DATABASE=auth-service
+    volumes:
+      # loaded_extensions records live here → previously-loaded extensions are replayed on restart.
+      - mongo_data:/data/db
+
+  duplo-ai-studio:
+    image: quay.io/duplocloud/duplo-ai-helpdesk:${STUDIO_TAG}
+    # Feature-branch studio images are built amd64-only (arm64 is built on main). On Apple Silicon
+    # this runs under emulation. Override per-arch by setting STUDIO_PLATFORM in .env.
+    platform: ${STUDIO_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    ports:
+      - "${STUDIO_PORT:-60021}:60021"
+    env_file:
+      - ./.env
+    environment:
+      - MongoDB__ConnectionString=mongodb://authuser:authpass@mongo:27017/?retryWrites=false
+      - MongoDB__DatabaseName=duplo-ai-helpdesk
+      - ASPNETCORE_URLS=http://+:60021
+      # Published-image paths (Dockerfile.core stages resources at /app; SDK feed + extension-studio dir).
+      - AIStudio__ResourcesSourcePath=/app/resources
+      - AIStudio__SdkFeedPath=/app/sdk
+      - AIStudio__ExtensionStudioPath=/app/extension-studio
+      # Browser reaches xterm on the published host port, so this must be host-reachable.
+      - AIStudio__XtermHost=http://localhost:${XTERM_PORT:-6060}
+      - LocalFileStorage__RootPath=/data
+    volumes:
+      # Shared /data file store (skills + loaded-extension skill files). Shared with the agent so it can
+      # read the seeded skills. Survives restart.
+      - platform_data:/data
+      # Hot-loaded extension bundles unpack to AIStudio:ExtensionStudioPath. Named volume → extensions survive a
+      # container recreate; ExtensionReplayHostedService re-registers the Active records on boot.
+      - extension_studio_data:/app/extension-studio
+    depends_on:
+      - mongo
+
+  claude-code-agent:
+    image: quay.io/duplocloud/duplo-agent:${AGENT_TAG}
+    restart: unless-stopped
+    ports:
+      - "${AGENT_PORT:-8000}:8000"
+    environment:
+      - PERSISTENT_VOLUME_STORAGE=/data
+      - AGENT_CALLBACK_BASE_URL=http://duplo-ai-studio:60021
+      - DCAF_TOOL_CALL_LIMIT=15
+      - DCAF_DEFAULT_TOOLKIT=true
+      - ENABLE_WEB_SEARCH=true
+      - WEB_SEARCH_BACKEND=auto
+      - APPROVAL_CALLBACK_TIMEOUT=50
+      - MCP_TIMEOUT=1800
+      - CCA_DISABLE_BWRAP=true
+      - CLAUDECODE=''
+      # ── LLM provider (agent picks by precedence: ANTHROPIC_API_KEY → Azure Foundry → AWS Bedrock).
+      #    Set the one you use in .env; the rest stay empty. ──
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-sonnet-4-6}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - AZURE_BASE_URL=${AZURE_BASE_URL:-}
+      - AZURE_API_KEY=${AZURE_API_KEY:-}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AWS_REGION=${AWS_REGION:-}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN:-}
+    volumes:
+      # Shared /data so the agent reads the skills the studio seeded (CCA reads /data/skills).
+      - platform_data:/data
+      - claude_sessions:/root/.claude
+
+  duplo-ui:
+    image: quay.io/duplocloud/duplo-ai-helpdesk-ui:${UI_TAG}
+    restart: unless-stopped
+    ports:
+      - "${UI_PORT:-4200}:80"
+    volumes:
+      # Published image serves the SPA only; this conf proxies API prefixes to the studio (same-origin, no CORS).
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - duplo-ai-studio
+
+  xterm:
+    image: quay.io/duplocloud/duplo-xterm:${XTERM_TAG:-main-d323e0b}
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "${XTERM_PORT:-6060}:6060"
+    environment:
+      - CORS_ORIGIN=*
+
+volumes:
+  mongo_data:
+  platform_data:
+  extension_studio_data:
+  claude_sessions:

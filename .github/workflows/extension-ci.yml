@@ -1,0 +1,67 @@
+# Builds (and deploys) EVERY extension in this repo — one per extensions/<name>/ — using the dev-kit scripts.
+#
+# This file ships with the dev-kit. After `scripts/init-project.sh` makes the repo yours, set these repo secrets:
+#   DUPLO_HOST   — your platform base URL (e.g. https://portal.example.duplocloud.net)
+#   DUPLO_TOKEN  — an Administrator bearer token for that platform
+# The build fetches the host SDK feed from DUPLO_HOST (so it must be reachable from CI — a public DuploCloud,
+# not localhost). Deploy (hot-load) runs on push to main, and on a manual run with deploy=true. PRs build only.
+name: Extension CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Hot-load the built bundles onto the platform after building"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DUPLO_TARGET: remote
+      DUPLO_HOST: ${{ secrets.DUPLO_HOST }}
+      DUPLO_TOKEN: ${{ secrets.DUPLO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Discover extensions
+        id: guard
+        run: |
+          shopt -s nullglob
+          dirs=(extensions/*/manifest.json extension/*/manifest.json extension/manifest.json)
+          if [ ${#dirs[@]} -gt 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"
+          else echo "build=false" >> "$GITHUB_OUTPUT"; echo "::notice::No extensions/*/manifest.json — nothing to build."; fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.guard.outputs.build == 'true'
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.build == 'true'
+        with:
+          node-version: '18'
+
+      - name: Build all extensions
+        if: steps.guard.outputs.build == 'true'
+        run: ./scripts/build-all.sh
+
+      - name: Upload bundles
+        if: steps.guard.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-bundles
+          path: |
+            extensions/*/dist/extension.zip
+            extension/*/dist/extension.zip
+            extension/dist/extension.zip
+
+      # Deploy on push to main (auto) or a manual run with deploy=true. PRs build only.
+      - name: Deploy all extensions (hot-load to DuploCloud)
+        if: >
+          steps.guard.outputs.build == 'true' &&
+          (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+        run: ./scripts/deploy-all.sh

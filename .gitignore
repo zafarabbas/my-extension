@@ -1,0 +1,25 @@
+# Local config & secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+
+# Build artifacts & dependencies
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+**/dist/
+# Vendored SDK packages fetched at build time from the running platform
+**/backend/sdk-packages/
+*.tgz
+*.zip
+# Exception: the vendored ng-common-lib package IS committed (temporary, until the GitHub Packages
+# repo is public and samples can install it from the registry instead of the file: tarball).
+!**/frontend/vendor/*.tgz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
